@@ -7,9 +7,11 @@ returns two optimizers: ``torch.optim.Muon`` over the 2D weight matrices (which 
 Muon supports) and ``torch.optim.AdamW`` over everything else (norms, biases, and the
 embedding / LM-head matrices, following standard Muon practice).
 
-Muon works transparently for both single-GPU and multi-GPU (FSDP2) training: when the
-model is sharded with ``fully_shard`` the parameters become ``DTensor``s and Muon's
-Newton-Schulz orthogonalization dispatches across ranks automatically.
+On a single GPU and under DDP (the default), Muon orthogonalizes whole matrices. With
+FSDP2 (``--fsdp-shard``) the parameters are row-sharded ``DTensor``s and
+``torch.optim.Muon`` runs Newton-Schulz on the shards through DTensor's generic matmul
+rules: it communicates at every iteration, and its update depends on the world size and
+can be less precise than on whole matrices.
 
 AdamW runs its update in a single fused kernel by default. ``--optimizer-implementation
 eager`` selects PyTorch's default (foreach) path instead, for accelerators or dtypes

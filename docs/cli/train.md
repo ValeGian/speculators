@@ -99,7 +99,7 @@ torchrun --standalone --nproc_per_node=4 -m speculators.train \
 
 ### Distributed Training Arguments
 
-- **`--fsdp-shard`** (flag) Shard model parameters across GPUs with FSDP. By default, parameters are fully replicated (DDP-like). Enable this when the model does not fit in a single GPU's memory.
+- **`--fsdp-shard`** (flag) Shard model parameters across GPUs with FSDP. By default, parameters are fully replicated (DDP-like). Enable this when the model does not fit in a single GPU's memory. With `--optimizer muon`, Muon's Newton-Schulz iterations then run on the parameter shards: they communicate at every iteration, and the update depends on the number of GPUs and can be less precise than on whole matrices.
 
 - **`--gradient-checkpointing`** (flag) Enable gradient checkpointing on decoder layers to save activation memory at the cost of ~30-50% slower backward. Each decoder layer's forward is checkpointed: only the layer input is saved for backward; intermediate activations (MLP, attention) are recomputed. Saves ~10 GB for a 5-layer DSpark model with 32K sequence length. Recommended for 32K+ sequence lengths or large `--max-anchors`.
 
